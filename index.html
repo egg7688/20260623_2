@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>기출문제 분석 예상문제 생성기</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="nav">
+        <div class="brand">ExamInsight</div>
+        <a href="#generator" class="nav-link">예상문제 만들기</a>
+      </nav>
+      <section class="hero-content">
+        <p class="eyebrow">학교 기출문제 분석 도구</p>
+        <h1>최근 출제 흐름을 분석해 과목별 예상문제를 뽑아보세요.</h1>
+        <p class="hero-description">
+          연도별 기출문제를 입력하면 과목, 단원, 난이도, 출제 빈도를 종합해
+          다음 시험에 나올 가능성이 높은 문제 유형을 추천합니다.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#generator">바로 시작</a>
+          <button class="button secondary" id="loadSampleButton" type="button">샘플 데이터 불러오기</button>
+        </div>
+      </section>
+    </header>
+
+    <main>
+      <section class="stats-grid" aria-label="분석 요약">
+        <article class="stat-card">
+          <span class="stat-label">저장된 기출문제</span>
+          <strong id="totalQuestions">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">분석 과목</span>
+          <strong id="totalSubjects">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">최근 출제 연도</span>
+          <strong id="latestYear">-</strong>
+        </article>
+      </section>
+
+      <section class="panel-grid" id="generator">
+        <section class="panel">
+          <div class="section-heading">
+            <p class="eyebrow">Step 1</p>
+            <h2>기출문제 입력</h2>
+            <p>학교 기출문제를 한 문항씩 추가하세요. 단원과 키워드를 자세히 넣을수록 추천 정확도가 좋아집니다.</p>
+          </div>
+
+          <form id="examForm" class="exam-form">
+            <label>
+              과목
+              <input id="subjectInput" name="subject" placeholder="예: 수학" required />
+            </label>
+            <label>
+              출제 연도
+              <input id="yearInput" name="year" type="number" min="2000" max="2100" placeholder="예: 2025" required />
+            </label>
+            <label>
+              단원
+              <input id="unitInput" name="unit" placeholder="예: 이차함수" required />
+            </label>
+            <label>
+              난이도
+              <select id="difficultyInput" name="difficulty" required>
+                <option value="하">하</option>
+                <option value="중" selected>중</option>
+                <option value="상">상</option>
+              </select>
+            </label>
+            <label class="full">
+              문제 내용
+              <textarea id="questionInput" name="question" rows="4" placeholder="기출문제 내용을 입력하세요." required></textarea>
+            </label>
+            <label class="full">
+              핵심 키워드
+              <input id="keywordsInput" name="keywords" placeholder="예: 그래프, 꼭짓점, 최대최소" />
+            </label>
+            <button class="button primary full" type="submit">기출문제 추가</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <p class="eyebrow">Step 2</p>
+            <h2>예상문제 생성</h2>
+            <p>분석할 과목과 문항 수를 선택하면 최근 연도와 반복 출제 단원을 가중해 예상문제를 만듭니다.</p>
+          </div>
+
+          <form id="predictionForm" class="prediction-form">
+            <label>
+              분석 과목
+              <select id="subjectSelect" required>
+                <option value="">과목을 선택하세요</option>
+              </select>
+            </label>
+            <label>
+              예상문제 수
+              <input id="countInput" type="number" min="1" max="10" value="5" required />
+            </label>
+            <button class="button primary" type="submit">예상문제 뽑기</button>
+            <button class="button ghost" id="clearButton" type="button">전체 데이터 삭제</button>
+          </form>
+
+          <div class="insight-box">
+            <h3>분석 기준</h3>
+            <ul>
+              <li>최근 연도에 나온 단원일수록 높은 점수</li>
+              <li>반복 출제된 단원과 키워드에 가중치</li>
+              <li>난이도 분포를 반영해 실전형 문항 구성</li>
+            </ul>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel results-panel">
+        <div class="section-heading">
+          <p class="eyebrow">Analysis</p>
+          <h2>과목별 분석 결과</h2>
+        </div>
+        <div id="analysisCards" class="analysis-grid empty">아직 입력된 기출문제가 없습니다.</div>
+      </section>
+
+      <section class="panel results-panel">
+        <div class="section-heading">
+          <p class="eyebrow">Prediction</p>
+          <h2>생성된 예상문제</h2>
+        </div>
+        <div id="predictionList" class="prediction-list empty">과목을 선택하고 예상문제를 생성하세요.</div>
+      </section>
+
+      <section class="panel results-panel">
+        <div class="section-heading">
+          <p class="eyebrow">Database</p>
+          <h2>입력된 기출문제</h2>
+        </div>
+        <div id="questionTable" class="table-wrap empty">저장된 문항이 없습니다.</div>
+      </section>
+    </main>
+
+    <footer>
+      <p>입력 데이터는 현재 브라우저에만 저장됩니다. 실제 서비스 배포 시에는 학교별 데이터베이스와 관리자 검수 기능을 연결하세요.</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
